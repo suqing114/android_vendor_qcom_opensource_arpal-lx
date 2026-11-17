@@ -33,6 +33,9 @@
 
 #define LOG_TAG "PAL: ResourceManager"
 #include "ResourceManager.h"
+#ifdef PAL_CIRRUS_CALIBRATION
+#include "CirrusCalibration.h"
+#endif
 #include "Session.h"
 #include "Device.h"
 #include "Stream.h"
@@ -1294,6 +1297,21 @@ int ResourceManager::init_audio()
         status = -EINVAL;
         goto exit;
     }
+
+#ifdef PAL_CIRRUS_CALIBRATION
+    mixer_close(audio_hw_mixer);
+    audio_hw_mixer = nullptr;
+    status = applyCirrusCalibration(snd_hw_card);
+    if (status) {
+        PAL_ERR(LOG_TAG, "Cirrus calibration failed: %d; continuing audio initialization", status);
+    }
+    status = 0;
+    audio_hw_mixer = mixer_open(snd_hw_card);
+    if (!audio_hw_mixer) {
+        status = -ENODEV;
+        goto exit;
+    }
+#endif
 
     audio_virt_mixer = mixer_open(snd_virt_card);
     if(!audio_virt_mixer) {
