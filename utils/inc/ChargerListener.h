@@ -32,6 +32,7 @@
 #include <sys/epoll.h>
 #ifdef ANDROID
 #include <bits/epoll_event.h>
+#include <functional>
 #else
 #include <fcntl.h>
 #include <cstring>
